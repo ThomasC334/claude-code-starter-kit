@@ -1,0 +1,11 @@
+{
+  "name": "claude-code-starter-kit",
+  "version": "1.0.0",
+  "description": "A ready-to-copy Claude Code setup: CLAUDE.md template, safe permissions, MCP servers and three practical skills, with a checker.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "check": "node scripts/check-kit.js",
+    "test": "node --test"
+  }
+}
