@@ -56,3 +56,9 @@ test('real-looking secrets are caught, env placeholders are not', () => {
   assert.match(checkProject(tmpProject({ 'config.js': `const key = "${fake}";` })).join(), /looks like a real secret/);
   assert.deepEqual(checkProject(tmpProject({ '.mcp.json': '{"h":"Bearer ${GITHUB_TOKEN}"}' })), []);
 });
+
+test('hook pointing at a missing file is reported', () => {
+  const settings = JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Write', hooks: [{ type: 'command', command: 'node .claude/hooks/nope.js' }] }] } });
+  const p = checkProject(tmpProject({ '.claude/settings.json': settings }));
+  assert.match(p.join(), /hooks\.PreToolUse: \.claude\/hooks\/nope\.js not found/);
+});

@@ -31,6 +31,28 @@ function checkSkill(dir) {
   return problems;
 }
 
+/** Every hook command of the form `node <file>` must point at a file that exists. */
+function checkHooks(root) {
+  const p = path.join(root, '.claude', 'settings.json');
+  if (!fs.existsSync(p)) return [];
+  let settings;
+  try {
+    settings = JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch {
+    return []; // reported by the JSON check
+  }
+  const problems = [];
+  for (const [event, groups] of Object.entries(settings.hooks || {})) {
+    for (const g of groups) {
+      for (const h of g.hooks || []) {
+        const m = /^node\s+(\S+)/.exec(h.command || '');
+        if (m && !fs.existsSync(path.join(root, m[1]))) problems.push(`hooks.${event}: ${m[1]} not found`);
+      }
+    }
+  }
+  return problems;
+}
+
 function walk(dir, files = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (['node_modules', '.git'].includes(e.name)) continue;
@@ -58,6 +80,7 @@ function checkProject(root) {
       problems.push(`${rel}: invalid JSON (${e.message})`);
     }
   }
+  problems.push(...checkHooks(root));
   for (const f of walk(root)) {
     if (/\.(png|jpg|gif|ico)$/i.test(f)) continue;
     if (SECRET_RE.test(fs.readFileSync(f, 'utf8'))) problems.push(`${path.relative(root, f)}: looks like a real secret`);
@@ -65,7 +88,7 @@ function checkProject(root) {
   return problems;
 }
 
-module.exports = { parseFrontmatter, checkSkill, checkProject };
+module.exports = { parseFrontmatter, checkSkill, checkHooks, checkProject };
 
 if (require.main === module) {
   const root = path.resolve(process.argv[2] || '.');
@@ -74,5 +97,5 @@ if (require.main === module) {
     console.log(problems.map((p) => 'FAIL ' + p).join('\n'));
     process.exit(1);
   }
-  console.log('PASS: skills, config files and secrets scan');
+  console.log('PASS: skills, hooks, config files and secrets scan');
 }

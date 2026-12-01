@@ -35,3 +35,9 @@
 - `plan-first`: write a short plan and get a yes before any change bigger than one file.
 - `pre-commit-check`: tests, secrets scan and diff review before every commit.
 - `explain-for-client`: turn a technical change into a plain-English update for a non-technical reader.
+- `bug-hunt`: reproduce, find the real cause, failing test first, then fix.
+- `write-tests`: edge-case tests that catch real breakage.
+
+## Hooks
+
+- `block-secrets` (PreToolUse on Write/Edit): blocks any file write containing an API key, token or private key.
